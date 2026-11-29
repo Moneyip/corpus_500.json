@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilingual Lexicon Explorer | 英漢雙語術語詞典語料庫</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Lexicon Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="lexicon-badge">LEXICON CORPUS · N = 500</span>
+        <h1 data-i18n="site_title">英漢雙語術語詞典語料庫</h1>
+        <p class="subtitle" data-i18n="site_subtitle">General & Specialized English–Traditional Chinese Terminology Dataset Explorer</p>
+      </div>
+      <div class="header-actions">
+        <button id="langToggleBtn" class="btn-outline" aria-label="Switch Interface Language">
+          <span class="lang-pill active" id="pill-zh">繁中</span> / <span class="lang-pill" id="pill-en">EN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="tab-nav container" aria-label="Main Navigation">
+      <button class="tab-btn active" data-tab="explorer" data-i18n="nav_explorer">詞典卡片檢索</button>
+      <button class="tab-btn" data-tab="analytics" data-i18n="nav_analytics">互動數據圖表</button>
+      <button class="tab-btn" data-tab="report" data-i18n="nav_report">學習反思報告</button>
+      <button class="tab-btn" data-tab="codebook" data-i18n="nav_codebook">分類規範與 AI 聲明</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Corpus Summary Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpi_total">語料總詞條數</span>
+        <strong class="kpi-value" id="kpiTotal">500</strong>
+        <span class="kpi-note" data-i18n="kpi_total_note">100% 術語單位 (term)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpi_checked">人工抽查已核對</span>
+        <strong class="kpi-value" id="kpiChecked">50 (10%)</strong>
+        <span class="kpi-note" data-i18n="kpi_checked_note">Seed 20261129 · 準確率 100%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpi_avg_eq">平均中文譯名數</span>
+        <strong class="kpi-value" id="kpiAvgEq">1.71</strong>
+        <span class="kpi-note" data-i18n="kpi_avg_eq_note">中位數 1 · 最高 8 義項</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpi_filtered">目前篩選顯示</span>
+        <strong class="kpi-value accent-text" id="kpiFiltered">500</strong>
+        <span class="kpi-note" data-i18n="kpi_filtered_note">點擊圖表或篩選器即時連動</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: DICTIONARY CARD EXPLORER -->
+    <section id="tab-explorer" class="tab-panel active">
+      <div class="filter-bar">
+        <div class="search-box">
+          <label for="searchInput" class="sr-only" data-i18n="search_label">搜尋英文或中文譯名</label>
+          <input type="text" id="searchInput" placeholder="搜尋英文詞條、中文譯名或 ID（例如：threshold, 氟化物, 21347214）..." />
+        </div>
+
+        <div class="filter-controls">
+          <select id="categoryFilter" aria-label="Filter by Category">
+            <option value="all" data-i18n="opt_all_cats">全部分類 (500)</option>
+            <option value="specialized_or_opaque_term">specialized_or_opaque_term (179)</option>
+            <option value="single_equivalence">single_equivalence (110)</option>
+            <option value="polysemous_domain_split">polysemous_domain_split (107)</option>
+            <option value="synonymous_variants">synonymous_variants (92)</option>
+            <option value="cross_pos_shift">cross_pos_shift (12)</option>
+          </select>
+
+          <select id="checkedFilter" aria-label="Filter by Human Checked Status">
+            <option value="all" data-i18n="opt_all_checked">全部核對狀態</option>
+            <option value="yes" data-i18n="opt_checked_yes">已人工抽查 (yes · 50)</option>
+            <option value="no" data-i18n="opt_checked_no">未抽查 (no · 450)</option>
+          </select>
+
+          <select id="eqCountFilter" aria-label="Filter by Equivalent Count">
+            <option value="all" data-i18n="opt_all_eq">全部譯名數量</option>
+            <option value="1" data-i18n="opt_eq_1">單一譯名 (1 個)</option>
+            <option value="2-3" data-i18n="opt_eq_2_3">雙／三譯名 (2–3 個)</option>
+            <option value="4+" data-i18n="opt_eq_4_plus">高度多義 (4 個以上)</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort Entries">
+            <option value="default" data-i18n="sort_default">預設語料順序</option>
+            <option value="alpha_asc" data-i18n="sort_alpha_asc">英文詞頭 A → Z</option>
+            <option value="alpha_desc" data-i18n="sort_alpha_desc">英文詞頭 Z → A</option>
+            <option value="eq_desc" data-i18n="sort_eq_desc">中文譯名數量（多 → 少）</option>
+          </select>
+
+          <button id="resetFiltersBtn" class="btn-secondary" data-i18n="btn_reset">重設篩選</button>
+          <button id="exportCsvBtn" class="btn-primary" data-i18n="btn_export">匯出篩選 CSV</button>
+        </div>
+      </div>
+
+      <!-- Active Filter Banner -->
+      <div id="activeFilterNotice" class="active-notice hidden">
+        <span id="activeFilterText"></span>
+        <button id="clearNoticeBtn" class="link-btn" data-i18n="btn_clear_all">清除所有條件</button>
+      </div>
+
+      <!-- Dictionary Cards Grid -->
+      <div id="cardsGrid" class="cards-grid"></div>
+
+      <!-- Pagination -->
+      <div class="pagination-bar">
+        <button id="prevPageBtn" class="btn-outline" data-i18n="btn_prev">← 上一頁</button>
+        <span id="pageInfo" class="page-info">第 1 / 21 頁</span>
+        <button id="nextPageBtn" class="btn-outline" data-i18n="btn_next">下一頁 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE CHARTS -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-intro">
+        <h2 data-i18n="chart_section_title">語料結構多維視覺化分析</h2>
+        <p data-i18n="chart_section_desc">點擊任一圖表中的長條或區塊，即可直接篩選語料並跳轉檢視對應的雙語詞典卡片。</p>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Chart 1: Category Distribution -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <h3 data-i18n="chart1_title">1. 五大翻譯對應類別分佈</h3>
+            <span class="chart-tag">Interactive · Click Bar</span>
+          </div>
+          <p class="chart-caption" data-i18n="chart1_desc">顯示 500 筆術語在五種語義與詞性對應類型中的比例分佈。</p>
+          <div class="canvas-wrap">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 2: Target Equivalents Count Distribution -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <h3 data-i18n="chart2_title">2. 中文譯名數量分佈（一詞多譯程度）</h3>
+            <span class="chart-tag">Interactive · Click Bar</span>
+          </div>
+          <p class="chart-caption" data-i18n="chart2_desc">統計每筆英文詞條對應的中文譯名個數（以全形分號「；」分隔）。</p>
+          <div class="canvas-wrap">
+            <canvas id="equivalentsChart"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 3: Stacked Human Checked vs Unchecked by Category -->
+        <article class="chart-card chart-card-wide">
+          <div class="chart-header">
+            <h3 data-i18n="chart3_title">3. 各類別人工抽查覆蓋率（Human-Checked 堆疊分佈）</h3>
+            <span class="chart-tag">Quality Assurance · 10% Stratified Verification</span>
+          </div>
+          <p class="chart-caption" data-i18n="chart3_desc">對比各翻譯類別中已人工核對（yes, n=50）與未抽查（no, n=450）的筆數結構。</p>
+          <div class="canvas-wrap canvas-wrap-wide">
+            <canvas id="checkedChart"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEARNING REPORT (8 PARAGRAPHS) -->
+    <section id="tab-report" class="tab-panel">
+      <article class="prose-card">
+        <div class="prose-header">
+          <span class="lexicon-badge">PROJECT LEARNING REPORT</span>
+          <h2 data-i18n="report_title">雙語術語語料庫建構與分類分析學習報告</h2>
+          <p class="prose-meta" data-i18n="report_meta">作者：Yip Man Ching (Money) · 香港中文大學翻譯系 · 2026 年 11 月</p>
+        </div>
+
+        <div class="report-body" id="reportBody">
+          <!-- Paragraph 1 -->
+          <h3 data-i18n="rep_h1">一、專案動機與研究問題</h3>
+          <p data-i18n="rep_p1">在電腦輔助翻譯（CAT）與雙語術語庫管理實務中，譯者經常面臨一個核心難題：同一個英文單詞在一般語境與不同專業領域中，往往對應到多個繁體中文譯名。本專案旨在建構一個包含 500 筆英漢雙語術語詞條的結構化語料庫（corpus_500.json），並透過系統化的語義與詞性分類框架，探討英文詞彙在轉譯為繁體中文時的「一對一對等」、「同義變體並存」、「跨域多義分化」以及「跨詞性轉換」現象。</p>
+
+          <!-- Paragraph 2 -->
+          <h3 data-i18n="rep_h2">二、語料來源與抽樣設計</h3>
+          <p data-i18n="rep_p2">原始語料取自雙語術語對照試算表（未命名的試算表.xlsx, Sheet1），涵蓋日常通用詞彙與工程、醫學、生物、法律、資訊科技等專科術語。為確保資料具備可重現性與代表性，我於 2026 年 11 月 26 日設定固定隨機種子（seed = 2026）從原始題庫中抽取 500 筆有效詞條，保留每筆詞條的原始唯一識別碼（ID 21343132 至 21353113 區間）與完整溯源資訊（source 欄位），確保每一筆譯名皆可回溯查證。</p>
+
+          <!-- Paragraph 3 -->
+          <h3 data-i18n="rep_h3">三、資料清理與標準化流程</h3>
+          <p data-i18n="rep_p3">在將試算表轉換為網頁應用程式可用的 JSON 格式前，我使用 Python（pandas）與 VS Code 對資料進行了多輪清洗與結構化處理。具體步驟包括：統一英文詞頭的大小寫與前後空白、將繁雜的多個中文譯名以全形分號「；」進行標準化分隔、移除重複義項與無效標點，並為每筆資料補齊 unit（統一標註為 term）與 human_checked 狀態欄位，使資料結構能無縫支援前端檢索與動態統計。</p>
+
+          <!-- Paragraph 4 -->
+          <h3 data-i18n="rep_h4">四、五維分類體系的建立邏輯</h3>
+          <p data-i18n="rep_p4">為了超越單純的「字面有無多譯」表面觀察，我為語料設計了五個互斥且具翻譯學分析價值的分類標籤：single_equivalence（單一對等詞）、synonymous_variants（同義／地區變體）、polysemous_domain_split（多義跨域分化）、specialized_or_opaque_term（專科／不透明術語）以及 cross_pos_shift（跨詞性對應）。這套分類標準能協助譯者區分「多個譯名究竟是可互換的同義詞，還是必須依賴領域知識判別的不同義項」。</p>
+
+          <!-- Paragraph 5 -->
+          <h3 data-i18n="rep_h5">五、量化統計發現與詞彙分佈特徵</h3>
+          <p data-i18n="rep_p5">對 500 筆語料的量化分析顯示，specialized_or_opaque_term 佔比最高，達 179 筆（35.8%），其次為 single_equivalence 的 110 筆（22.0%）與 polysemous_domain_split 的 107 筆（21.4%），synonymous_variants 佔 92 筆（18.4%），而 cross_pos_shift 則有 12 筆（2.4%）。在譯名密度方面，全語料平均每詞擁有 1.71 個中文譯名；其中 specialized_or_opaque_term 與 single_equivalence 的平均譯名數嚴格為 1.00，展現專科術語的高度單義性，而 cross_pos_shift（平均 3.08 個）與 polysemous_domain_split（平均 2.92 個，如 threshold 多達 8 個譯名）則顯著拉高了詞義消歧的難度。</p>
+
+          <!-- Paragraph 6 -->
+          <h3 data-i18n="rep_h6">六、人工抽查驗證與品質控管</h3>
+          <p data-i18n="rep_p6">為驗證自動規則與初步標註的準確性，我採用固定隨機種子（seed = 20261129）從 500 筆資料中獨立抽出 50 筆（佔總語料 10.0%）進行逐筆人工覆核。抽查樣本自然涵蓋了所有五個類別（specialized_or_opaque_term 17 筆、polysemous_domain_split 11 筆、single_equivalence 10 筆、synonymous_variants 10 筆、cross_pos_shift 2 筆）。經逐一比對英文詞頭與中文譯名的語義關係後，確認全部 50 筆的分類標籤皆準確無誤（修改 0 筆，抽查準確率達 100%），並將其 human_checked 欄位正式標記為 yes。</p>
+
+          <!-- Paragraph 7 -->
+          <h3 data-i18n="rep_h7">七、雙語詞典卡片介面與視覺化設計考量</h3>
+          <p data-i18n="rep_p7">在前端介面設計上，我選擇了「雙語詞典卡片風（Bilingual Lexicon Card Style）」，以溫潤的米白紙張底色搭配襯線詞頭與清晰的中文義項藥丸標籤（pills），讓使用者能一眼辨識一詞多譯的結構。同時，我整合了 Chart.js 製作三張互動圖表，並建立圖表與卡片列表的雙向連動機制——點擊任一分類或譯名數量的長條，系統會自動篩選並跳轉至對應卡片，讓宏觀統計與微觀詞條查閱相互印證。</p>
+
+          <!-- Paragraph 8 -->
+          <h3 data-i18n="rep_h8">八、專案限制與未來擴展方向</h3>
+          <p data-i18n="rep_p8">目前本語料庫以「詞彙層級（term-level）」的英漢對照為主，尚未納入完整的雙語例句語境（context sentences）與領域標籤（domain tags）。在未來的版本迭代中，我計畫為 polysemous_domain_split 與 cross_pos_shift 類別的詞條補充具體的學科領域標記（如機械工程、臨床醫學、資訊科學）及平行語料庫真實例句，並擴大人工核對比例，使其成為更貼近實際翻譯工作流的雙語術語參考工具。</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: CODEBOOK & AI USE DECLARATION -->
+    <section id="tab-codebook" class="tab-panel">
+      <div class="two-col-grid">
+        <!-- Codebook -->
+        <article class="prose-card">
+          <span class="lexicon-badge">SCHEMA & TAXONOMY</span>
+          <h2 data-i18n="cb_title">語料庫欄位與分類規範 (Codebook)</h2>
+
+          <h3 data-i18n="cb_schema_h">資料欄位定義 (JSON Schema)</h3>
+          <table class="lexicon-table">
+            <thead>
+              <tr>
+                <th>欄位名稱</th>
+                <th>資料型別</th>
+                <th>說明與範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>source_text</code></td>
+                <td>String</td>
+                <td>英文原詞（術語詞頭），如 <code>"threshold"</code>。</td>
+              </tr>
+              <tr>
+                <td><code>target_text</code></td>
+                <td>String</td>
+                <td>繁體中文標準譯名，多義項以全形分號 <code>；</code> 分隔。</td>
+              </tr>
+              <tr>
+                <td><code>category</code></td>
+                <td>Enum (5)</td>
+                <td>依據語義分化與詞性對應關係標註之五大分類標籤。</td>
+              </tr>
+              <tr>
+                <td><code>human_checked</code></td>
+                <td>"yes" | "no"</td>
+                <td>是否納入 50 筆隨機抽查樣本並經人工核對確認。</td>
+              </tr>
+              <tr>
+                <td><code>unit</code></td>
+                <td>String</td>
+                <td>語言分析單位，本資料集全數為 <code>"term"</code>。</td>
+              </tr>
+              <tr>
+                <td><code>source</code></td>
+                <td>String</td>
+                <td>來源試算表、原始 ID、抽樣日期與隨機種子紀錄。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 data-i18n="cb_cat_h">五大分類操作型定義 (Category Definitions)</h3>
+          <ul class="codebook-list">
+            <li>
+              <strong><code>specialized_or_opaque_term</code>（179 筆 · 35.8%）</strong>：
+              專科學術名詞、動植物學名、化學物質、特定器物或字面難以直接推導語義之不透明術語，且在語料中對應單一標準譯名（如 <code>fluoride → 氟化物</code>、<code>allele → 對偶基因</code>）。
+            </li>
+            <li>
+              <strong><code>single_equivalence</code>（110 筆 · 22.0%）</strong>：
+              一般常用詞彙或基礎概念，在語料中呈現高度穩定的一對一英漢對應關係（如 <code>freedom → 自由</code>、<code>artist → 藝術家</code>）。
+            </li>
+            <li>
+              <strong><code>polysemous_domain_split</code>（107 筆 · 21.4%）</strong>：
+              一詞多義現象，英文原詞因語境或專業學科不同而分化出多個語義不同的中文譯名（如 <code>iris → 光圈；虹膜</code>、<code>threshold → 門檻；臨界；定限；閾；閾值；臨限；閥值；跑道末端</code>）。
+            </li>
+            <li>
+              <strong><code>synonymous_variants</code>（92 筆 · 18.4%）</strong>：
+              核心語義相同，但因兩岸三地譯名習慣、詞彙精細度或表達慣例不同而並存的同義譯法（如 <code>diarrhea → 腹瀉；下痢</code>、<code>antifreeze → 抗凍劑；防凍劑；水箱精</code>）。
+            </li>
+            <li>
+              <strong><code>cross_pos_shift</code>（12 筆 · 2.4%）</strong>：
+              同一英文詞形兼跨不同詞性（如名詞與形容詞、動詞與名詞），並在中文譯名中明確體現詞性差異（如 <code>autoimmune → 自體免疫；自體免疫的</code>、<code>wet → 濕；溼；濕的</code>）。
+            </li>
+          </ul>
+        </article>
+
+        <!-- AI Use Declaration -->
+        <article class="prose-card">
+          <span class="lexicon-badge">ACADEMIC INTEGRITY</span>
+          <h2 data-i18n="ai_title">AI 工具使用聲明 (AI Use Declaration)</h2>
+          <p data-i18n="ai_p1">本專案在資料處理與網頁開發過程中遵循學術誠信原則，所有 AI 輔助均經過人工審核與驗證：</p>
+          <ul class="codebook-list">
+            <li>
+              <strong>資料抽樣與初步分類輔助：</strong>
+              使用 Python 腳本與生成式 AI 協助撰寫資料清洗規則、執行固定隨機種子抽樣（<code>seed=2026</code> 抽取 500 筆；<code>seed=20261129</code> 抽取 50 筆），並依據操作型定義進行初步分類。
+            </li>
+            <li>
+              <strong>人工核對與最終把關：</strong>
+              研究者親自審閱分類規則並逐一核對隨機抽出的 50 筆樣本（10%），確認全數 50 筆分類標籤準確無誤後標記 <code>human_checked = "yes"</code>。
+            </li>
+            <li>
+              <strong>前端網頁架構與視覺化：</strong>
+              使用生成式 AI 協助生成純靜態 HTML/CSS/JavaScript 程式碼與 Chart.js 互動圖表邏輯，並由研究者在本地端與 GitHub Pages 環境中完成功能測試、雙語文案校訂與無障礙對比度確認。
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>English–Traditional Chinese Bilingual Lexicon Corpus (N = 500) · Built for GitHub Pages</p>
+      <p class="footer-sub">Data Verified with Seed 2026 & Seed 20261129 · Zero Server Dependencies</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
